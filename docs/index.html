@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Porcupine — an agent that operates your laptop</title>
+<meta name="description" content="A LangGraph agent that runs real Windows apps and websites by reading the UI Automation tree, not screenshots.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#13111a;
+  --panel:#1c1925;
+  --panel-2:#241f30;
+  --line:#312b40;
+  --text:#e6e2ee;
+  --muted:#968fa8;
+  --quill:#e8a33d;
+  --ok:#6fcf97;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--text);
+  font-family:'Space Grotesk',system-ui,sans-serif;
+  font-size:17px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+.col{max-width:64ch}
+h1,h2{margin:0;font-weight:700;line-height:1.1;letter-spacing:-.025em}
+a{color:var(--quill)}
+code,.mono{font-family:'IBM Plex Mono',ui-monospace,monospace}
+:focus-visible{outline:2px solid var(--quill);outline-offset:3px}
+
+header{padding:72px 0 0}
+.repo{font-family:'IBM Plex Mono',monospace;font-size:12.5px;color:var(--muted)}
+h1{font-size:clamp(38px,6.6vw,68px);margin:16px 0 0;max-width:13ch}
+h1 .q{color:var(--quill)}
+.tag{font-size:19px;color:var(--muted);max-width:52ch;margin:18px 0 0}
+
+/* ---- hero trace ---- */
+.trace{
+  margin:44px 0 0;background:var(--panel);border:1px solid var(--line);
+  border-radius:10px;overflow:hidden;
+}
+.trace .bar{
+  display:flex;align-items:center;gap:7px;padding:11px 15px;
+  background:var(--panel-2);border-bottom:1px solid var(--line);
+}
+.dot{width:10px;height:10px;border-radius:50%;background:#3b3450}
+.bar .t{margin-left:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--muted)}
+.trace .body{padding:20px 20px 24px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;line-height:1.95}
+.ln{display:block;white-space:pre-wrap}
+.you{color:var(--text)}
+.you b{color:var(--quill);font-weight:500}
+.call{color:var(--quill)}
+.call .arg{color:var(--text)}
+.uia{color:var(--muted)}
+.out{color:var(--ok)}
+.note{color:var(--muted);font-style:italic}
+
+/* ---- sections ---- */
+section{padding:60px 0;border-top:1px solid var(--line)}
+h2{font-size:28px;margin-bottom:16px;max-width:20ch}
+p{margin:0 0 16px}
+.lede{font-size:20px;color:var(--text)}
+.muted{color:var(--muted)}
+
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:34px;margin-top:30px}
+.block h3{font-size:17px;margin:0 0 7px;font-weight:500;color:var(--quill)}
+.block p{font-size:15.5px;color:var(--muted);margin:0}
+
+.arch{
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;
+  padding:22px 24px;margin:26px 0 0;overflow-x:auto;
+  font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.85;color:var(--muted);
+}
+.arch b{color:var(--quill);font-weight:500}
+
+.facts{display:flex;flex-wrap:wrap;gap:34px;margin:30px 0 0;padding:0;list-style:none}
+.facts li{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted)}
+.facts li b{display:block;font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;color:var(--text);letter-spacing:-.02em}
+
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:20px 22px;overflow-x:auto;font-size:13.5px;line-height:1.8;margin:22px 0 0}
+pre .c{color:var(--muted)}
+
+footer{padding:46px 0 80px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer a{color:var(--muted)}
+
+@media (max-width:760px){
+  body{font-size:16px}
+  .pair{grid-template-columns:1fr;gap:24px}
+  .trace .body{font-size:12px;padding:16px}
+  .facts{gap:22px}
+}
+</style>
+</head>
+<body>
+
+<header class="wrap">
+  <div class="repo mono">rakuwon72 / porcupine-laptop-agent</div>
+  <h1>It runs your laptop. Without <span class="q">looking</span> at it.</h1>
+  <p class="tag">A LangGraph agent that opens real Windows apps and websites, finds controls by name through the UI Automation tree, and clicks them. No screenshots. No vision model.</p>
+
+  <div class="trace">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="t mono">porcupine · claude-haiku-5-5 · example run</span></div>
+    <div class="body">
+<span class="ln you">you › <b>open my webmail and tell me what's new</b></span>
+<span class="ln call">  open_website <span class="arg">"IITD Webmail"</span></span>
+<span class="ln uia">     manifest hit · launching in Edge</span>
+<span class="ln call">  list_controls</span>
+<span class="ln uia">     UIA tree › Edit "Username" · Edit "Password" · Button "Sign in"</span>
+<span class="ln call">  sign_in <span class="arg">"IITD Webmail"</span></span>
+<span class="ln uia">     credential read from local vault — never sent to the model</span>
+<span class="ln call">  read_page</span>
+<span class="ln out">  ↳ 3 unread. Placement talk Monday 6pm, library fine notice,</span>
+<span class="ln out">    and a reply from your project guide about the demo slot.</span>
+<span class="ln note">                                        no pixels were read</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<section>
+  <div class="col">
+    <h2>Why not screenshots</h2>
+    <p class="lede">Every screenshot agent pays twice: once in tokens, once in guesswork.</p>
+    <p class="muted">An image of a window has to be described before it can be used, so a vision model sits in the loop on every single step, and the agent still ends up estimating where a button is. Windows already exposes the answer. The UI Automation tree is the same accessibility layer a screen reader uses — it lists controls by name, role and state, as text.</p>
+    <p class="muted">So Porcupine asks the operating system what is on screen instead of looking at it. Controls are found by name, clicked directly, and the agent knows what it touched rather than inferring it. Cheaper per step, no vision dependency, and it does not break when a theme changes.</p>
+  </div>
+  <ul class="facts">
+    <li><b>5,351</b>lines of Python</li>
+    <li><b>18</b>agent tools</li>
+    <li><b>0</b>screenshots taken</li>
+    <li><b>Haiku</b>default loop model</li>
+  </ul>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Manifests instead of integrations</h2>
+    <p class="muted">Wiring an agent into an app usually means an API, a key and a client library, which is why most desktop agents support five things forever. Porcupine reads a JSON manifest describing what an app has and what can be done with it, so adding one is a config change, not an integration.</p>
+    <p class="muted">Ships with Edge, VS Code, Calculator, Notepad and File Explorer, plus YouTube, Gmail, Google Drive and two college portals. Hand it a site it has never seen and it searches the web, finds the official address, opens it and writes the manifest entry itself.</p>
+  </div>
+</section>
+
+<section>
+  <div class="col"><h2>The loop</h2></div>
+  <div class="arch">
+ you · porcupine chat window · telegram
+            │
+      <b>AgentSession</b> ──► <b>LangGraph</b> ──► Claude picks a <b>tool</b>
+                            ▲                 │
+                            └── result ◄──────┘
+                                      │
+   tools ─► <b>manifests</b> (what exists) ─► <b>controller</b>
+                                      │
+                      UI Automation: find by name → click / type
+  </div>
+  <p class="muted" style="margin-top:18px;max-width:64ch">The model never touches the laptop. It only names a tool and its arguments; this code decides whether that is allowed and runs it. Haiku drives the loop and Sonnet is escalated to when a step needs harder reasoning.</p>
+</section>
+
+<section>
+  <div class="col"><h2>What it grew</h2></div>
+  <div class="pair">
+    <div class="block">
+      <h3>Teach by showing</h3>
+      <p>Do the task once while it watches. The recording compiles into a single callable action. Passwords typed during a recording are never captured.</p>
+    </div>
+    <div class="block">
+      <h3>Ghost mode</h3>
+      <p>Clicks and types directly into controls without moving your cursor or stealing your keystrokes, so you can keep working while it works.</p>
+    </div>
+    <div class="block">
+      <h3>It shows its hand</h3>
+      <p>A glowing ring and a caption mark the exact control a moment before it is clicked. You see the target, not just the outcome.</p>
+    </div>
+    <div class="block">
+      <h3>Phone control</h3>
+      <p>Drive it from Telegram, locked to one account, PIN gated, with an explicit yes/no prompt before anything risky.</p>
+    </div>
+    <div class="block">
+      <h3>Sign-up helper</h3>
+      <p>Fills registration forms from a local profile file. Your personal details are read by the code, not by the model.</p>
+    </div>
+    <div class="block">
+      <h3>Local memory</h3>
+      <p>A password vault, a memory of what it has learned, and an activity diary of everything it did — all on disk, none of it uploaded.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="col">
+    <h2>Run it</h2>
+    <pre><span class="c"># Windows 10/11 · Python 3.11+ · Edge · an Anthropic API key</span>
+git clone https://github.com/rakuwon72/porcupine-laptop-agent
+pip install -r requirements.txt
+copy .env.example .env        <span class="c"># add ANTHROPIC_API_KEY</span>
+python check_manifest.py
+
+python mascot.py --demo       <span class="c"># the porcupine, fake agent, no key needed</span>
+python mascot.py              <span class="c"># the real thing</span></pre>
+    <p class="muted" style="margin-top:20px">Reading the code? Start at <code>examples/toy_graph.py</code> — a 60-line LangGraph agent with a fake model and no API key — then <code>agent/graph.py</code>.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>Built by Rakshit Choudhary · <a href="https://github.com/rakuwon72/porcupine-laptop-agent">Source on GitHub</a> · <a href="mailto:rakshitiitd2027@gmail.com">rakshitiitd2027@gmail.com</a></p>
+</footer>
+
+</body>
+</html>
